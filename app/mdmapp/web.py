@@ -906,9 +906,6 @@ def build_items(action, form, d):
         if plat != "ios":
             # PurchaseMethod 0 (free app, the user's Apple Account) exists only on iOS; Macs need Apps and Books
             raise Unsupported("App Store apps can only be installed on iPhone/iPad (Macs need Apple Business - Apps and Books)")
-        if _supervised(d) is False:
-            # tested on a real unsupervised iPhone (iOS 27): Apple refuses with ASDServerErrorDomain 9610 "NotSupported"
-            raise Unsupported("App Store installs need a supervised iPhone/iPad - Apple refuses them otherwise")
         try:
             aid = int(form.get("store_app", "0"))
         except ValueError:
@@ -934,7 +931,7 @@ def build_items(action, form, d):
         if typed or action == "storerestore":
             set_overrides(d["udid"], aid, ov)
         if action == "storeinstall":
-            return [commands.install_store_app(sa, cfg)], None, True
+            return [commands.install_store_app(sa, cfg, plain=_supervised(d) is not True)], None, True
         if not sa["bundle_id"] or not cfg:
             raise ActionError("this app needs a bundle ID and saved settings first (App Store page)")
         return [commands.app_settings(sa, cfg)], None, True

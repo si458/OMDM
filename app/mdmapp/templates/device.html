@@ -148,14 +148,14 @@ Received {{ loc.at|ago }} - <a href="https://www.openstreetmap.org/?mlat={{ lm.l
 </section>
 
 <section class="card"><h2>Software</h2>
-{% if ios and sapps and can_sup %}<h3>App Store apps{{ suponly() }}</h3>
+{% if ios and sapps %}<h3>App Store apps</h3>
 {% for a in sapps %}<form method="post" action="/admin/devices/{{ d.udid }}/storeinstall" class="storedev">{{ csrf() }}<input type="hidden" name="store_app" value="{{ a.id }}">
 <b>{{ a.name }}</b>{% if a.custom %} <span class="pill">custom values for this device</span>{% endif %}{% if sess.role == 'admin' %}{% for it in a.pd %}<label>{{ it.k }} <span class="note">(this device)</span><input name="ov:{{ it.k }}" value="{{ it.cur or it.v }}" placeholder="default"></label>{% endfor %}{% endif %}
 <div class="row"><button>Install</button>{% if a.has_cfg %}<button formaction="/admin/devices/{{ d.udid }}/storesettings" class="grey">Send settings only</button>{% endif %}{% if a.custom %}<button formaction="/admin/devices/{{ d.udid }}/storerestore" class="warn" title="Forget this device's custom values and send the app's default settings">Restore defaults</button>{% endif %}</div></form>
 {% endfor %}
 <p class="note">Apps and their settings are managed on the <a href="/admin/store">App Store</a> page. Fields shown here are the settings marked "per device"; leave one empty to use its default.</p>
-{% elif ios and can_sup %}<p class="note">Add apps on the <a href="/admin/store">App Store</a> page - then you can install them here.</p>
-{% elif ios %}<p class="note">App Store apps can only be installed on supervised iPhones/iPads (Apple Business Manager) - Apple refuses them on this one.</p>{% endif %}
+{% elif ios %}<p class="note">Add apps on the <a href="/admin/store">App Store</a> page - then you can install them here.</p>
+{% endif %}
 {% if ios %}
 {% elif pkgs %}<h3>Mac package</h3><form method="post" action="/admin/devices/{{ d.udid }}/install" class="row">{{ csrf() }}
 <select name="package">{% for p in pkgs %}<option value="{{ p.id }}">{{ p.name }} {{ p.version }}</option>{% endfor %}</select><button>Install</button></form>

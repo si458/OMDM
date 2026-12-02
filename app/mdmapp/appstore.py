@@ -48,9 +48,8 @@ def store_page(request: Request):
     ip, sess = admin_ctx(request)
     with db.conn() as c:
         rows = c.execute("SELECT * FROM store_apps ORDER BY name").fetchall()
-        devs = [d for d in c.execute("""SELECT * FROM devices WHERE status='approved' AND platform='ios'
-                                         ORDER BY name""").fetchall()      # iPhone/iPad only (see build_items) ...
-                if (db.jload(d["info"], {}) or {}).get("IsSupervised") is not False]   # ... and not known unsupervised
+        devs = c.execute("""SELECT * FROM devices WHERE status='approved' AND platform='ios'
+                            ORDER BY name""").fetchall()      # iPhone/iPad only (see build_items)
     with db.conn() as c:
         recent = c.execute("""SELECT c.*, d.name AS dname, d.serial FROM commands c LEFT JOIN devices d ON d.udid=c.udid
                               WHERE c.request_type IN ('InstallApplication','Settings','RemoveApplication')

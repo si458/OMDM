@@ -612,9 +612,11 @@ def test_iphone(client, monkeypatch):
         c.execute("INSERT INTO store_apps (name, itunes_id, bundle_id, created) VALUES ('Test App', 123456789, 'com.example.t', 0)")
         sid = c.execute("SELECT id FROM store_apps WHERE itunes_id=123456789").fetchone()[0]
     SENT.clear()
-    set_info(IPHONE, IsSupervised=False)       # Apple refuses App Store installs on unsupervised iPhones (9610)
-    r = client.post(f"/admin/devices/{IPHONE}/storeinstall", headers=LAN, data={"csrf": csrf, "store_app": str(sid)})
-    assert "supervised" in r.text and not SENT and IPHONE not in client.get("/admin/store", headers=LAN).text
+    set_info(IPHONE, IsSupervised=False)       # unsupervised: still allowed, sent in the plain form (the user is asked)
+    client.post(f"/admin/devices/{IPHONE}/storeinstall", headers=LAN, data={"csrf": csrf, "store_app": str(sid)})
+    assert SENT[0][1]["Command"] == {"RequestType": "InstallApplication", "iTunesStoreID": 123456789, "ManagementFlags": 1}
+    assert IPHONE in client.get("/admin/store", headers=LAN).text
+    SENT.clear()
     set_info(IPHONE, IsSupervised=True)
     client.post(f"/admin/devices/{IPHONE}/storeinstall", headers=LAN, data={"csrf": csrf, "store_app": str(sid)})
     assert SENT[0][1]["Command"]["RequestType"] == "InstallApplication" and SENT[0][1]["Command"]["iTunesStoreID"] == 123456789

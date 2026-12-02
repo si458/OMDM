@@ -9,12 +9,12 @@
 <form method="post" action="/admin/store/add" class="row"><input type="hidden" name="csrf" value="{{ sess.csrf }}">
 <input name="app" required placeholder="App Store number or link  (e.g. 6757406184)" aria-label="App Store number or link" style="max-width:420px"><button class="ok">Add app</button></form>
 <p class="note">Paste the number or the apps.apple.com link. The name and bundle ID are looked up at Apple. Then tick the app and the device(s) below and press Install.
-Only supervised iPhones/iPads (Apple Business Manager) are listed: Apple refuses App Store installs on unsupervised ones (error 9610 "NotSupported"). Free apps come from the user's Apple Account; paid apps and Macs need Apple Business (Apps and Books), which OMDM doesn't connect to.</p></section>
+Works on supervised and unsupervised iPhones/iPads (unsupervised ones ask their user to confirm). If a device refuses, the reason shows under "Recent app commands". Free apps come from the user's Apple Account; paid apps and Macs need Apple Business (Apps and Books), which OMDM doesn't connect to.</p></section>
 
 <form method="post" action="/admin/store/deploy" id="dep"><input type="hidden" name="csrf" value="{{ sess.csrf }}">
 <section class="card"><h2>Install on</h2>
 <div class="devpick">{% for d in devs %}<label class="inline-label"><input type="checkbox" name="udid" value="{{ d.udid }}"> {{ d|dname }} <span class="note">{{ d.model or '' }}</span></label>
-{% else %}<p class="note">No supervised iPhones or iPads yet.</p>{% endfor %}</div>
+{% else %}<p class="note">No approved iPhones or iPads yet.</p>{% endfor %}</div>
 <div class="row"><button name="action" value="storeinstall" class="ok">Install ticked apps</button>
 <button name="action" value="storesettings" class="grey">Send settings of ticked apps (already installed)</button></div>
 <p class="note">Tick the devices here and the apps below. Settings you saved for an app are sent along with its install. The phone may ask its user to confirm.</p></section></form>

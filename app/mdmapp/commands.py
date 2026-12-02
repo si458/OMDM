@@ -139,9 +139,14 @@ def install_package(pkg, url):
     return "InstallEnterpriseApplication", cmd, f"Install {pkg['name']} {pkg['version']}"
 
 
-def install_store_app(app, config=None):
+def install_store_app(app, config=None, plain=False):
     """App Store app by its ID. Unsupervised: the user is asked on the device and the app comes from their
     Apple Account. ManagementFlags 1 = remove the app when the MDM is removed."""
+    if plain:      # unsupervised / unknown: only the basics - the user is asked on the device (this form is known to work)
+        cmd = {"RequestType": "InstallApplication", "iTunesStoreID": int(app["itunes_id"]), "ManagementFlags": 1}
+        if config:
+            cmd["Configuration"] = config
+        return "InstallApplication", cmd, f"Install {app['name']} (App Store)"
     cmd = {"RequestType": "InstallApplication", "iTunesStoreID": int(app["itunes_id"]),
            "Options": {"PurchaseMethod": 0},         # 0 = free app via the user's Apple Account (no VPP)
            "ChangeManagementState": "Managed",        # if the user installed it already: take it over
